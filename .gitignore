@@ -34,3 +34,5 @@ build/
 .env
 .mvn
 .gitattributes
+mvnw
+mvnw.cmd
