@@ -15,16 +15,12 @@ logging:
     by.javaguru.resources: debug
     org.hibernate.SQL: debug
 
-remote:
-  education-service:
-    base-url: ${EDUCATION_SERVICE_NAME:http//:EDUCATION-SERVICE}
-
 eureka:
   client:
     register-with-eureka: true
     fetch-registry: true
     service-url:
-      defaultZone: http://${EUREKA_URL:localhost}:8761/eureka/
+      defaultZone: http://localhost:8761/eureka/
   instance:
     prefer-ip-address: true
     instanceId: ${spring.cloud.client.hostname}:${spring.application.name}:${random.value}
