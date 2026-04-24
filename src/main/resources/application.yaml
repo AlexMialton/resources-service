@@ -1,9 +1,8 @@
 spring:
   application:
     name: RESOURCES-SERVICE
-
   config:
-    import: "optional:configserver:${CONFIG_SERVER}"
+    import: "optional:configserver:${CONFIG_SERVER:http://localhost:8085}"
   cloud:
     config:
       fail-fast: true # if you can't access config-server - fail
