@@ -19,10 +19,17 @@ import org.openapitools.model.ResourcesResponseDto;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @Slf4j
 @Provider("jdmik17.amialton.resources.service")
+@TestPropertySource(
+        properties = {
+            "spring.config.import=optional:configserver:",
+            "spring.cloud.config.enabled=false",
+            "eureka.client.enabled=false"
+        })
 @IgnoreNoPactsToVerify
 @SpringBootTest(
         classes = by.javaguru.resources.ResourcesServiceApplication.class,
