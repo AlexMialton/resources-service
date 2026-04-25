@@ -1,14 +1,10 @@
-server:
-  port: 8083
 spring:
-  servlet:
-    multipart:
-      file-size-threshold: 2048
-      max-file-size: 5MB
-
-logging:
-  level:
-    root: info
-    by.javaguru.resources: debug
-    org.hibernate.SQL: debug
-
+  application:
+    name: RESOURCES-SERVICE
+  config:
+    import: "optional:configserver:${CONFIG_SERVER}"
+  cloud:
+    config:
+      fail-fast: true # if you can't access config-server - fail
+      retry:
+        max-attempts: 6
