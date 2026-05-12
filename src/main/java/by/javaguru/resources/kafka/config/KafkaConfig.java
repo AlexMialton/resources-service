@@ -109,12 +109,6 @@ public class KafkaConfig {
         // be thrown
         // without ErrorHandlingDeserializer the message would stay in the topic and cause the error again and again
         consumerProperties.put(ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS, JacksonJsonDeserializer.class);
-        consumerProperties.put(
-                JacksonJsonDeserializer.TRUSTED_PACKAGES,
-                kafkaProperties.getConsumer().getProperties().get("spring.json.trusted.packages"));
-        consumerProperties.put(
-                JacksonJsonDeserializer.VALUE_DEFAULT_TYPE,
-                "by.javaguru.jdmik17.common.resources.ResourcesCheckCommand");
 
         return new DefaultKafkaConsumerFactory<>(consumerProperties);
     }
