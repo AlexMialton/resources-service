@@ -15,11 +15,13 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.config.TopicBuilder;
 import org.springframework.kafka.core.*;
+import org.springframework.kafka.listener.AfterRollbackProcessor;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
-import org.springframework.kafka.listener.DefaultErrorHandler;
+import org.springframework.kafka.listener.DefaultAfterRollbackProcessor;
 import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
 import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
 import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
+import org.springframework.kafka.transaction.KafkaTransactionManager;
 import org.springframework.util.backoff.FixedBackOff;
 
 @Configuration
@@ -42,6 +44,8 @@ public class KafkaConfig {
 
         var producerFactory = new DefaultKafkaProducerFactory<String, Object>(producerProperties);
         producerFactory.addListener(new MicrometerProducerListener<>(meterRegistry));
+        assert kafkaProperties.getProducer().getTransactionIdPrefix() != null;
+        producerFactory.setTransactionIdPrefix(kafkaProperties.getProducer().getTransactionIdPrefix());
 
         return producerFactory;
     }
@@ -102,12 +106,7 @@ public class KafkaConfig {
         var consumerProperties = kafkaProperties.buildConsumerProperties();
 
         consumerProperties.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        consumerProperties.put(
-                ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
-                ErrorHandlingDeserializer
-                        .class); // ErrorHandlingDeserializer - in case someone sends a wrong message and an error will
-        // be thrown
-        // without ErrorHandlingDeserializer the message would stay in the topic and cause the error again and again
+        consumerProperties.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
         consumerProperties.put(ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS, JacksonJsonDeserializer.class);
 
         return new DefaultKafkaConsumerFactory<>(consumerProperties);
@@ -115,22 +114,32 @@ public class KafkaConfig {
 
     @Bean
     ConcurrentKafkaListenerContainerFactory<String, Object> kafkaListenerContainerFactory(
-            ConsumerFactory<String, Object> consumerFactory, DefaultErrorHandler errorHandler) {
+            ConsumerFactory<String, Object> consumerFactory,
+            AfterRollbackProcessor<String, Object> afterRollbackProcessor,
+            KafkaTransactionManager<?, ?> kafkaTransactionManager) {
 
         var factory = new ConcurrentKafkaListenerContainerFactory<String, Object>();
         factory.setConsumerFactory(consumerFactory);
-        factory.setCommonErrorHandler(errorHandler);
+        factory.setAfterRollbackProcessor(afterRollbackProcessor);
         factory.getContainerProperties().setObservationEnabled(true);
+
+        factory.getContainerProperties().setKafkaAwareTransactionManager(kafkaTransactionManager);
+
         return factory;
     }
 
     @Bean
-    DefaultErrorHandler defaultErrorHandler(KafkaTemplate<String, Object> kafkaTemplate) {
-        var errorHandler = new DefaultErrorHandler(
-                new DeadLetterPublishingRecoverer(kafkaTemplate), new FixedBackOff(BACKOFF_INTERVAL, BACKOFF_ATTEMPTS));
+    KafkaTransactionManager<String, Object> kafkaTransactionManager(ProducerFactory<String, Object> producerFactory) {
+        return new KafkaTransactionManager<>(producerFactory);
+    }
 
-        errorHandler.addNotRetryableExceptions();
-        return errorHandler;
+    @Bean
+    AfterRollbackProcessor<String, Object> afterRollbackProcessor(KafkaTemplate<String, Object> kafkaTemplate) {
+        return new DefaultAfterRollbackProcessor<>(
+                new DeadLetterPublishingRecoverer(kafkaTemplate),
+                new FixedBackOff(BACKOFF_INTERVAL, BACKOFF_ATTEMPTS),
+                kafkaTemplate,
+                true);
     }
 
     @Bean
