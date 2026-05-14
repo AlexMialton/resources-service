@@ -18,10 +18,6 @@
 	<properties>
 		<spring-cloud.version>2025.1.0</spring-cloud.version>
 		<revision>1.0.0-SNAPSHOT</revision>
-		<org.mapstruct.version>1.6.3</org.mapstruct.version>
-		<org.projectlombok.mapstruct.binding>0.2.0</org.projectlombok.mapstruct.binding>
-		<springdoc-openapi-starter-webmvc-ui.version>3.0.0</springdoc-openapi-starter-webmvc-ui.version>
-		<integration.tests.template>**/*IntegrationTest.java, **/*RepositoryTest.java</integration.tests.template>
 	</properties>
 
 	<dependencies>
@@ -119,33 +115,6 @@
 					<execution>
 						<goals>
 							<goal>repackage</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-surefire-plugin</artifactId>
-				<configuration>
-					<excludes>
-						<exclude>${integration.tests.template}</exclude>
-					</excludes>
-				</configuration>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-failsafe-plugin</artifactId>
-				<configuration>
-					<includes>
-						<include>${integration.tests.template}</include>
-					</includes>
-					<classesDirectory>${project.build.outputDirectory}</classesDirectory>
-				</configuration>
-				<executions>
-					<execution>
-						<goals>
-							<goal>integration-test</goal>
-							<goal>verify</goal>
 						</goals>
 					</execution>
 				</executions>
