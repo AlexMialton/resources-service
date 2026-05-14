@@ -1,0 +1,35 @@
+package by.javaguru.resources.kafka.producer;
+
+import by.javaguru.jdmik17.common.resources.ResourcesCheckEvent;
+import io.micrometer.core.instrument.MeterRegistry;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.stereotype.Component;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class BaseProducer {
+
+    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final MeterRegistry meterRegistry;
+
+    public void sendResourcesCheckEvent(String messageId, String topicName, ResourcesCheckEvent event) {
+
+        log.info("Sending resources check event with data: {}", event);
+
+        kafkaTemplate.send(topicName, messageId, event).whenComplete((result, ex) -> {
+            if (ex == null) {
+                log.info(
+                        "Resources check event sent to partition: {}",
+                        result.getRecordMetadata().partition());
+            } else {
+                log.error("Failed to send a resources check event", ex);
+                meterRegistry
+                        .counter("Kafka_send_errors_total", "topic", topicName, "error_type", ex.getMessage())
+                        .increment();
+            }
+        });
+    }
+}
