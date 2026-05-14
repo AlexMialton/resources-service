@@ -16,6 +16,7 @@ import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
 import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
 import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
 import org.springframework.util.backoff.FixedBackOff;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 
 @Configuration
 public class KafkaConfig {
@@ -26,7 +27,7 @@ public class KafkaConfig {
     // PRODUCER CONFIGURATION
 
     @Bean
-    ProducerFactory<String, Object> producerFactory(KafkaProperties kafkaProperties, MeterRegistry meterRegistry) {
+    ProducerFactory<?, ?> producerFactory(KafkaProperties kafkaProperties, MeterRegistry meterRegistry) {
 
         var producerProperties = kafkaProperties.buildProducerProperties();
 
@@ -37,6 +38,14 @@ public class KafkaConfig {
         producerFactory.addListener(new MicrometerProducerListener<>(meterRegistry));
 
         return producerFactory;
+    }
+
+    @Bean
+    KafkaTemplate<String, Object> kafkaTemplate(ProducerFactory<String, Object> producerFactory) {
+        var kafkaTemplate = new KafkaTemplate<>(producerFactory);
+        kafkaTemplate.setObservationEnabled(true); // Enable producer monitoring
+
+        return kafkaTemplate;
     }
 
     // CONSUMER CONFIGURATION
@@ -69,7 +78,7 @@ public class KafkaConfig {
         var errorHandler = new DefaultErrorHandler(
                 new DeadLetterPublishingRecoverer(kafkaTemplate), new FixedBackOff(BACKOFF_INTERVAL, BACKOFF_ATTEMPTS));
 
-        errorHandler.addNotRetryableExceptions();
+        errorHandler.addNotRetryableExceptions(MethodArgumentNotValidException.class, IllegalArgumentException.class);
         return errorHandler;
     }
 }
