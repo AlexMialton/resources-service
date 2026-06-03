@@ -4,6 +4,7 @@ import by.javaguru.jdmik17.common.resources.ResourcesCheckEvent;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
@@ -15,7 +16,10 @@ public class BaseProducer {
     private final KafkaTemplate<String, Object> kafkaTemplate;
     private final MeterRegistry meterRegistry;
 
-    public void sendResourcesCheckEvent(String messageId, String topicName, ResourcesCheckEvent event) {
+    @Value("${app.kafka-topics.saga-topic.name}")
+    private String topicName;
+
+    public void sendResourcesCheckEvent(String messageId, ResourcesCheckEvent event) {
 
         log.info("Sending ResourcesCheckDecision event with data: {}", event);
 

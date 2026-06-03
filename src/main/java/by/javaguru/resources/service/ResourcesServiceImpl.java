@@ -20,8 +20,6 @@ public class ResourcesServiceImpl implements ResourcesService {
 
     private final BaseProducer producer;
 
-    @Value("${app.kafka-topics.resources-topic.name}")
-    private String topicToSend;
 
     @Override
     public void checkAvailability(ResourcesCheckCommand command) {
@@ -35,7 +33,7 @@ public class ResourcesServiceImpl implements ResourcesService {
 
         var event = buildEvent(command.requestId(), passed);
 
-        producer.sendResourcesCheckEvent(messageId, topicToSend, event);
+        producer.sendResourcesCheckEvent(messageId, event);
     }
 
     private ResourcesCheckEvent buildEvent(Long requestId, boolean passed) {
