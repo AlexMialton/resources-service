@@ -1,6 +1,6 @@
 package by.javaguru.resources.kafka.producer;
 
-import by.javaguru.jdmik17.common.resources.interfaces.ResourcesCheckDecision;
+import by.javaguru.jdmik17.common.resources.ResourcesCheckEvent;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,7 +15,7 @@ public class BaseProducer {
     private final KafkaTemplate<String, Object> kafkaTemplate;
     private final MeterRegistry meterRegistry;
 
-    public void sendResourcesCheckEvent(String messageId, String topicName, ResourcesCheckDecision event) {
+    public void sendResourcesCheckEvent(String messageId, String topicName, ResourcesCheckEvent event) {
 
         log.info("Sending ResourcesCheckDecision event with data: {}", event);
 

@@ -2,9 +2,7 @@ package by.javaguru.resources.service;
 
 import by.javaguru.jdmik17.common.ServiceName;
 import by.javaguru.jdmik17.common.resources.ResourcesCheckCommand;
-import by.javaguru.jdmik17.common.resources.ResourcesFailedEvent;
-import by.javaguru.jdmik17.common.resources.ResourcesPassedEvent;
-import by.javaguru.jdmik17.common.resources.interfaces.ResourcesCheckDecision;
+import by.javaguru.jdmik17.common.resources.ResourcesCheckEvent;
 import by.javaguru.jdmik17.common.util.KafkaKeyUtils;
 import by.javaguru.resources.kafka.producer.BaseProducer;
 import java.time.temporal.ChronoUnit;
@@ -40,15 +38,11 @@ public class ResourcesServiceImpl implements ResourcesService {
         producer.sendResourcesCheckEvent(messageId, topicToSend, event);
     }
 
-    private ResourcesCheckDecision buildEvent(Long requestId, boolean passed) {
-        return passed
-                ? ResourcesPassedEvent.builder()
-                        .withId(new Random().nextLong())
-                        .withRequestId(requestId)
-                        .build()
-                : ResourcesFailedEvent.builder()
-                        .withId(new Random().nextLong())
-                        .withRequestId(requestId)
-                        .build();
+    private ResourcesCheckEvent buildEvent(Long requestId, boolean passed) {
+        return ResourcesCheckEvent.builder()
+                .withId(new Random().nextLong())
+                .withRequestId(requestId)
+                .withPassed(passed)
+                .build();
     }
 }
