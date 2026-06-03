@@ -20,7 +20,7 @@ public class ResourcesServiceImpl implements ResourcesService {
 
     private final BaseProducer producer;
 
-    @Value("${app.kafka-topics.saga-inbox.resources-topic.name}")
+    @Value("${app.kafka-topics.resources-topic.name}")
     private String topicToSend;
 
     @Override
