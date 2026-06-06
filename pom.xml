@@ -17,7 +17,7 @@
 
 	<properties>
 		<spring-cloud.version>2025.1.0</spring-cloud.version>
-		<revision>1.0.0-SNAPSHOT</revision>
+		<revision>1.0.0</revision>
 	</properties>
 
 	<dependencies>
