@@ -21,7 +21,7 @@ public class ResourcesCommandHandler {
             @Payload ResourcesCheckCommand command, @Header(KafkaHeaders.RECEIVED_KEY) String messageKey) {
         log.info("Received ResourcesCheckCommand with key: {}", messageKey);
 
-        resourcesService.checkAvailability(command);
+        resourcesService.checkAvailability(command, messageKey);
         log.info("Processed ResourcesCheckCommand with key: {}", messageKey);
     }
 }
