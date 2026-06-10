@@ -10,8 +10,12 @@ import java.util.Locale;
 import java.util.Random;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import static by.javaguru.jdmik17.common.ServiceName.ACCOUNTING;
+import static by.javaguru.jdmik17.common.ServiceName.RESOURCES;
+import static by.javaguru.jdmik17.common.util.TopicNamingUtils.buildSagaType;
+import static by.javaguru.jdmik17.common.util.TopicNamingUtils.buildTopicName;
 
 @Service
 @RequiredArgsConstructor
@@ -29,11 +33,12 @@ public class ResourcesServiceImpl implements ResourcesService {
         log.info("Processing resources check for requestId: {}, passed: {}", command.requestId(), passed);
 
         String messageId = KafkaKeyUtils.buildKey(
-                command.requestId(), ServiceName.RESOURCES.name().toLowerCase(Locale.ROOT));
+                command.requestId(), RESOURCES.name().toLowerCase(Locale.ROOT));
 
         var event = buildEvent(command.requestId(), passed);
 
-        producer.sendResourcesCheckEvent(messageId, event);
+        var topicName = buildTopicName(buildSagaType(RESOURCES));
+        producer.sendResourcesCheckEvent(messageId, topicName, event);
     }
 
     private ResourcesCheckEvent buildEvent(Long requestId, boolean passed) {

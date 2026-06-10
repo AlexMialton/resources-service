@@ -1,10 +1,21 @@
 spring:
   application:
     name: resources-service
-  config:
-    import: "optional:configserver:${CONFIG_SERVER}"
-  cloud:
-    config:
-      fail-fast: true # if you can't access config-server - fail
-      retry:
-        max-attempts: 6
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    producer:
+      acks: all
+      compression-type: lz4
+      batch-size: 65536
+      properties:
+        max.in.flight.requests.per.connection: 5
+        linger.ms: 100
+        delivery.timeout.ms: 20_000
+        request.timeout.ms: 4_500
+        retry.backoff.ms: 500
+        enable.idempotence: true
+
+    consumer:
+      group-id: jdmik17-${spring.application.name}-consumer-group
+      properties:
+        spring.json.trusted.packages: ${TRUSTED_PACKAGES}

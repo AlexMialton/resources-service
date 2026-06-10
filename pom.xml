@@ -37,13 +37,6 @@
 			<version>1.0.0</version>
 		</dependency>
 
-		<!--		Config-client-->
-
-		<dependency>
-			<groupId>org.springframework.cloud</groupId>
-			<artifactId>spring-cloud-starter-config</artifactId>
-		</dependency>
-
 		<!--		Kafka dependency-->
 
 		<dependency>
@@ -59,7 +52,7 @@
 			<optional>true</optional>
 		</dependency>
 
-	<!--		Actuator-->
+		<!--		Actuator-->
 
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -73,20 +66,6 @@
 			<artifactId>spring-boot-starter-test</artifactId>
 		</dependency>
 	</dependencies>
-
-	<!--    Spring-Cloud-->
-
-	<dependencyManagement>
-		<dependencies>
-			<dependency>
-				<groupId>org.springframework.cloud</groupId>
-				<artifactId>spring-cloud-dependencies</artifactId>
-				<version>${spring-cloud.version}</version>
-				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
-		</dependencies>
-	</dependencyManagement>
 
 	<build>
 		<plugins>

@@ -16,10 +16,7 @@ public class BaseProducer {
     private final KafkaTemplate<String, Object> kafkaTemplate;
     private final MeterRegistry meterRegistry;
 
-    @Value("${app.kafka-topics.saga-topic.name}")
-    private String topicName;
-
-    public void sendResourcesCheckEvent(String messageId, ResourcesCheckEvent event) {
+    public void sendResourcesCheckEvent(String messageId, String topicName, ResourcesCheckEvent event) {
 
         log.info("Sending ResourcesCheckDecision event with data: {}", event);
 
