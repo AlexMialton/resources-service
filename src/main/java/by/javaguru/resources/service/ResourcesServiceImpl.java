@@ -19,7 +19,7 @@ public class ResourcesServiceImpl implements ResourcesService {
     @Override
     public void checkAvailability(ResourcesCheckCommand command, String messageKey) {
 
-        boolean passed = ChronoUnit.DAYS.between(command.periodTo(), command.periodFrom()) < 10;
+        boolean passed = ChronoUnit.DAYS.between(command.periodFrom(), command.periodTo()) < 10;
 
         log.info("Processing resources check for requestId: {}, passed: {}", command.requestId(), passed);
 
