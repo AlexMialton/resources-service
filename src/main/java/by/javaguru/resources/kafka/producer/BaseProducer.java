@@ -15,7 +15,7 @@ public class BaseProducer {
     private final KafkaTemplate<String, Object> kafkaTemplate;
     private final MeterRegistry meterRegistry;
 
-    public void sendResourcesCheckEvent(String messageId, String topicName, ResourcesCheckEvent event) {
+    public void sendResourcesCheckEvent(ResourcesCheckEvent event, String messageId, String topicName) {
 
         log.info("Sending ResourcesCheckDecision event with data: {}", event);
 
