@@ -1,6 +1,10 @@
 package by.javaguru.resources.service;
 
-import by.javaguru.jdmik17.common.ServiceName;
+import static by.javaguru.jdmik17.common.ServiceName.EDUCATION;
+import static by.javaguru.jdmik17.common.ServiceName.RESOURCES;
+import static by.javaguru.jdmik17.common.util.TopicNamingUtils.buildSagaType;
+import static by.javaguru.jdmik17.common.util.TopicNamingUtils.buildTopicName;
+
 import by.javaguru.jdmik17.common.resources.ResourcesCheckCommand;
 import by.javaguru.jdmik17.common.resources.ResourcesCheckEvent;
 import by.javaguru.jdmik17.common.util.KafkaKeyUtils;
@@ -12,18 +16,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import static by.javaguru.jdmik17.common.ServiceName.ACCOUNTING;
-import static by.javaguru.jdmik17.common.ServiceName.RESOURCES;
-import static by.javaguru.jdmik17.common.util.TopicNamingUtils.buildSagaType;
-import static by.javaguru.jdmik17.common.util.TopicNamingUtils.buildTopicName;
-
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class ResourcesServiceImpl implements ResourcesService {
 
     private final BaseProducer producer;
-
 
     @Override
     public void checkAvailability(ResourcesCheckCommand command) {
@@ -32,12 +30,12 @@ public class ResourcesServiceImpl implements ResourcesService {
 
         log.info("Processing resources check for requestId: {}, passed: {}", command.requestId(), passed);
 
-        String messageId = KafkaKeyUtils.buildKey(
-                command.requestId(), RESOURCES.name().toLowerCase(Locale.ROOT));
+        String messageId =
+                KafkaKeyUtils.buildKey(command.requestId(), RESOURCES.name().toLowerCase(Locale.ROOT));
 
         var event = buildEvent(command.requestId(), passed);
 
-        var topicName = buildTopicName(buildSagaType(RESOURCES));
+        var topicName = buildTopicName(buildSagaType(EDUCATION));
         producer.sendResourcesCheckEvent(messageId, topicName, event);
     }
 
