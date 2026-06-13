@@ -12,6 +12,7 @@ stages:
   - delivery
 
 variables:
+  GIT_DEPTH: "0"
   VERSION: "1.0.0"
   GROUP_NAME: "jdmik17"
   IMAGE_TAG_JRE: "repository.javaguru.team:5061/bellsoft/liberica-runtime-container:jre-25-slim-musl"
