@@ -17,15 +17,15 @@ public class BaseProducer {
 
     public void sendResourcesCheckEvent(ResourcesCheckEvent event, String messageId, String topicName) {
 
-        log.info("Sending ResourcesCheckDecision event with data: {}", event);
+        log.info("Sending resources check event with data: {}", event);
 
         kafkaTemplate.send(topicName, messageId, event).whenComplete((result, ex) -> {
             if (ex == null) {
                 log.info(
-                        "ResourcesCheckDecision event sent to partition: {}",
+                        "Resources check event sent to partition: {}",
                         result.getRecordMetadata().partition());
             } else {
-                log.error("Failed to send a ResourcesCheckDecision event", ex);
+                log.error("Failed to send a resources check event", ex);
                 meterRegistry
                         .counter("Kafka_send_errors_total", "topic", topicName, "error_type", ex.getMessage())
                         .increment();
