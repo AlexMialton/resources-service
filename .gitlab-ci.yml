@@ -21,7 +21,7 @@ variables:
     -s .m2/settings.xml
     -Dmaven.repo.local=.m2/repository
     -Drevision=${VERSION}
-    -Drepo.login=$MAVEN_REPO_USER 
+    -Drepo.login=$MAVEN_REPO_USER
     -Drepo.pwd=$MAVEN_REPO_PASSWORD
 
   MAVEN_DEPLOY_URL: "https://${MAVEN_REPO_URL_DEPLOY}${MAVEN_REPO_PATH}"
@@ -83,7 +83,7 @@ delivery-jar:
     - echo "Delivering jar to Nexus..."
     - JAR_FILE=$(ls target/*.jar | head -n 1)
     - test -n "$JAR_FILE"
-    - mvn ${MAVEN_COMMON_OPTS} deploy:deploy-file -DrepositoryId=artifactory -Durl=${MAVEN_DEPLOY_URL} -Dfile=$JAR_FILE -DpomFile=pom.xml -Dversion=${VERSION}
+    - mvn ${MAVEN_COMMON_OPTS} deploy:deploy-file -DrepositoryId=NexusDeployment -Durl=${MAVEN_DEPLOY_URL} -Dfile=$JAR_FILE -DpomFile=pom.xml -Dversion=${VERSION}
 
 delivery-image:
   stage: delivery
