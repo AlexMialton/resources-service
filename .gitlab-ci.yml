@@ -1,7 +1,9 @@
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: always
     - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
     - when: never
 
 stages:
@@ -15,7 +17,7 @@ variables:
   IMAGE_TAG_JRE: "repository.javaguru.team:5061/bellsoft/liberica-runtime-container:jre-25-slim-musl"
   MAVEN_COMMON_OPTS: >
     --batch-mode
-    -s m2/settings.xml
+    -s .m2/settings.xml
     -Dmaven.repo.local=.m2/repository
     -Drevision=${VERSION}
     -Drepo.login=$MAVEN_REPO_USER 
@@ -36,7 +38,7 @@ build-jar:
   script:
     - echo "Compiling the code..."
     - mvn ${MAVEN_COMMON_OPTS} clean package -DskipTests
-    - ls lah target
+    - ls -lah target
   artifacts:
     expire_in: 10 mins
     paths:
@@ -93,7 +95,7 @@ delivery-image:
   script:
     - echo "Building docker image..."
     - JAR_FILE=$(ls target/*.jar | head -n 1)
-    - cp $JAR_FILR app.jar
+    - cp $JAR_FILE app.jar
     - docker build --build-arg IMAGE_TAG_JRE=${IMAGE_TAG_JRE} -t ${DOCKER_IMAGE_NAME} .
     - echo "Pushing docker image..."
     - docker login -u ${MAVEN_REPO_USER} -p ${MAVEN_REPO_PASSWORD} ${REPO_DOCKER_IP}
