@@ -4,5 +4,5 @@ import by.javaguru.jdmik17.common.resources.ResourcesCheckCommand;
 
 public interface ResourcesService {
 
-    void checkAvailability(ResourcesCheckCommand command);
+    void checkAvailability(ResourcesCheckCommand command, String messageKey);
 }

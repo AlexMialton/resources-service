@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @RequiredArgsConstructor
 @Component
-public class ResourcesEventHandler {
+public class ResourcesCommandHandler {
     private final ResourcesService resourcesService;
 
     @KafkaListener(topics = "${app.kafka-topics.resources-topic.name}")
@@ -21,7 +21,7 @@ public class ResourcesEventHandler {
             @Payload ResourcesCheckCommand command, @Header(KafkaHeaders.RECEIVED_KEY) String messageKey) {
         log.info("Received ResourcesCheckCommand with key: {}", messageKey);
 
-        resourcesService.checkAvailability(command);
+        resourcesService.checkAvailability(command, messageKey);
         log.info("Processed ResourcesCheckCommand with key: {}", messageKey);
     }
 }
