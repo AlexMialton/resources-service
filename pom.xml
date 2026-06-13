@@ -13,10 +13,9 @@
 
 	<groupId>by.javaguru.jdmik17</groupId>
 	<artifactId>resources-service</artifactId>
-	<version>${revision}</version>
+	<version>1.0.0</version>
 
 	<properties>
-		<revision>1.0.0</revision>
 		<integration.tests.template>**/*IntegrationTest.java</integration.tests.template>
 	</properties>
 
