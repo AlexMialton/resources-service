@@ -1,5 +1,9 @@
 package by.javaguru.resources.service;
 
+import static by.javaguru.jdmik17.common.ServiceName.EDUCATION;
+import static by.javaguru.jdmik17.common.util.TopicNamingUtils.buildSagaType;
+import static by.javaguru.jdmik17.common.util.TopicNamingUtils.buildTopicName;
+
 import by.javaguru.jdmik17.common.resources.ResourcesCheckCommand;
 import by.javaguru.jdmik17.common.resources.ResourcesCheckEvent;
 import by.javaguru.resources.kafka.producer.BaseProducer;
@@ -24,8 +28,8 @@ public class ResourcesServiceImpl implements ResourcesService {
         log.info("Processing resources check for requestId: {}, passed: {}", command.requestId(), passed);
 
         var event = buildEvent(command.requestId(), passed);
-
-        producer.sendResourcesCheckEvent(messageKey, event);
+        var topicName = buildTopicName(buildSagaType(EDUCATION));
+        producer.sendResourcesCheckEvent(event, messageKey, topicName);
     }
 
     private ResourcesCheckEvent buildEvent(Long requestId, boolean passed) {
