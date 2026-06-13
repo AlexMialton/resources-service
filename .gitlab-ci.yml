@@ -50,7 +50,7 @@ build-jar:
 test-unit:
   stage: test
   tags:
-    - build
+    - build_v25
   needs:
     - job: build-jar
       artifacts: true
