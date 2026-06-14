@@ -14,7 +14,7 @@ stages:
 variables:
   VERSION: "1.0.0"
   GROUP_NAME: "jdmik17"
-  IMAGE_TAG_JRE: "${MAVEN_REPO_URL}:5061/bellsoft/liberica-runtime-container:jre-25-slim-musl"
+  IMAGE_TAG_JRE: "https://${MAVEN_REPO_URL}:5061/bellsoft/liberica-runtime-container:jre-25-slim-musl"
   MAVEN_COMMON_OPTS: >
     --batch-mode
     -s .m2/settings.xml
