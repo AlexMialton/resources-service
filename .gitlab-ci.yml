@@ -91,7 +91,8 @@ delivery-image:
   needs:
     - job: build-jar
       artifacts: true
-    - job: delivery-jar
+    - job: test-unit
+    - job: test-integration
   script:
     - echo "Building docker image..."
     - JAR_FILE=$(ls target/*.jar | head -n 1)
