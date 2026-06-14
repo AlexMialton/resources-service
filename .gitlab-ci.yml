@@ -12,10 +12,9 @@ stages:
   - delivery
 
 variables:
-  GIT_DEPTH: "0"
   VERSION: "1.0.0"
   GROUP_NAME: "jdmik17"
-  IMAGE_TAG_JRE: "repository.javaguru.team:5061/bellsoft/liberica-runtime-container:jre-25-slim-musl"
+  IMAGE_TAG_JRE: "${MAVEN_REPO_URL}:5061/bellsoft/liberica-runtime-container:jre-25-slim-musl"
   MAVEN_COMMON_OPTS: >
     --batch-mode
     -s .m2/settings.xml
@@ -61,7 +60,7 @@ test-unit:
 test-integration:
   stage: test
   tags:
-    - docker-test
+    - docker-test-25
   needs:
     - job: build-jar
       artifacts: true
