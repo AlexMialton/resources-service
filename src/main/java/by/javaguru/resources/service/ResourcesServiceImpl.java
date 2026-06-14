@@ -1,6 +1,5 @@
 package by.javaguru.resources.service;
 
-import static by.javaguru.jdmik17.common.ServiceName.EDUCATION;
 import static by.javaguru.jdmik17.common.util.TopicNamingUtils.buildSagaType;
 import static by.javaguru.jdmik17.common.util.TopicNamingUtils.buildTopicName;
 
