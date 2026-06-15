@@ -1,4 +1,102 @@
-include:
-  - project: 'jd-mi_ka/jd-mk-17/ci-cd-templates'
-    ref: main
-    file: '/templates/.gitlab-ci.yml'
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: always
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
+    - when: never
+
+stages:
+  - build
+  - test
+  - delivery
+
+variables:
+  GIT_DEPTH: "0"
+  VERSION: "1.0.0"
+  GROUP_NAME: "jdmik17"
+  IMAGE_TAG_JRE: "${MAVEN_REPO_URL_DEPLOY}:5061/bellsoft/liberica-runtime-container:jre-25-slim-musl"
+  MAVEN_COMMON_OPTS: >
+    --batch-mode
+    -s .m2/settings.xml
+    -Dmaven.repo.local=.m2/repository
+    -Drepo.login=$MAVEN_REPO_USER
+    -Drepo.pwd=$MAVEN_REPO_PASSWORD
+
+  MAVEN_DEPLOY_URL: "https://${MAVEN_REPO_URL_DEPLOY}${MAVEN_REPO_PATH}"
+  DOCKER_IMAGE_NAME: "${REPO_DOCKER_IP}/${DOCKER_REPO_REL}/${GROUP_NAME}/${CI_PROJECT_NAME}:${VERSION}"
+
+cache:
+  key: "${CI_COMMIT_REF_SLUG}"
+  paths:
+    - .m2/repository
+
+build-jar:
+  stage: build
+  tags:
+    - build_v25
+  script:
+    - echo "Compiling the code..."
+    - mvn ${MAVEN_COMMON_OPTS} clean package -DskipTests
+    - ls -lah target
+  artifacts:
+    expire_in: 10 mins
+    paths:
+      - target/*.jar
+      - pom.xml
+  interruptible: true
+
+test-unit:
+  stage: test
+  tags:
+    - build_v25
+  needs:
+    - job: build-jar
+      artifacts: true
+  script:
+    - echo "Running Unit tests..."
+    - mvn ${MAVEN_COMMON_OPTS} test
+
+test-integration:
+  stage: test
+  tags:
+    - docker-test-25
+  needs:
+    - job: build-jar
+      artifacts: true
+
+  script:
+    - echo "Running integration tests..."
+    - mvn ${MAVEN_COMMON_OPTS} failsafe:integration-test failsafe:verify
+delivery-jar:
+  stage: delivery
+  tags:
+    - build_v25
+  needs:
+    - job: build-jar
+      artifacts: true
+    - job: test-unit
+    - job: test-integration
+  script:
+    - echo "Delivering jar to Nexus..."
+    - JAR_FILE=$(ls target/*.jar | head -n 1)
+    - test -n "$JAR_FILE"
+    - mvn ${MAVEN_COMMON_OPTS} deploy:deploy-file -DrepositoryId=NexusDeployment -Durl=${MAVEN_DEPLOY_URL} -Dfile=$JAR_FILE -DpomFile=pom.xml
+
+delivery-image:
+  stage: delivery
+  tags:
+    - docker
+  needs:
+    - job: build-jar
+      artifacts: true
+    - job: test-unit
+    - job: test-integration
+  script:
+    - echo "Building docker image..."
+    - JAR_FILE=$(ls target/*.jar | head -n 1)
+    - cp $JAR_FILE app.jar
+    - docker build --build-arg IMAGE_TAG_JRE=${IMAGE_TAG_JRE} -t ${DOCKER_IMAGE_NAME} .
+    - echo "Pushing docker image..."
+    - docker login -u ${MAVEN_REPO_USER} -p ${MAVEN_REPO_PASSWORD} ${REPO_DOCKER_IP}
+    - docker push ${DOCKER_IMAGE_NAME}
