@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: amialton-resources-service
+  namespace: jdmik17-amialton
+  labels:
+    management.prefix: jdmik17-amialton-resources-service
+    tech-stack: spring-boot
+spec:
+  ports:
+    - port: 9095
+      name: http-service
+      targetPort: http-pod
+  selector:
+    app: amialton-resources-service
+  type: ClusterIP

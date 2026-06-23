@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: amialton-resources-deployment
+  namespace: jdmik17-amialton
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: amialton-resources-service
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: amialton-resources-service
+    spec:
+      restartPolicy: Always
+      containers:
+        - image: ${DOCKER_IMAGE_NAME}
+          imagePullPolicy: Always
+          name: resources-service
+          ports:
+            - containerPort: 9094
+              name: http-pod
+              protocol: TCP
+          env:
+            - name: ACTUATOR_PATH
+              valueFrom:
+                configMapKeyRef:
+                  name: amialton-resources-configmap
+                  key: ACTUATOR_PATH
+            - name: CONTEXT_PATH
+              valueFrom:
+                configMapKeyRef:
+                  name: amialton-resources-configmap
+                  key: CONTEXT_PATH
+            - name: RESOURCES_TOPIC
+              valueFrom:
+                configMapKeyRef:
+                  name: amialton-resources-configmap
+                  key: RESOURCES_TOPIC
+            - name: APP_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: amialton-resources-secret
+                  key: APP_PORT
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              valueFrom:
+                secretKeyRef:
+                  name: amialton-resources-secret
+                  key: KAFKA_BOOTSTRAP_SERVERS
+            - name: TRUSTED_PACKAGES
+              valueFrom:
+                secretKeyRef:
+                  name: amialton-resources-secret
+                  key: TRUSTED_PACKAGES
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "400Mi"
+              cpu: "400m"
+          livenessProbe:
+            httpGet:
+              path: /jdmik17-resources-service/actuator/health/liveness
+              port: http-pod
+            initialDelaySeconds: 120
+            timeoutSeconds: 10
+            periodSeconds: 20
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /jdmik17-resources-service/actuator/health/readiness
+              port: http-pod
+            initialDelaySeconds: 120
+            periodSeconds: 20

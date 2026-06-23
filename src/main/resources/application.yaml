@@ -1,3 +1,8 @@
+server:
+  port: ${APP_PORT:9094}
+  servlet:
+    context-path: ${CONTEXT_PATH:/jdmik17-resources-service}
+
 spring:
   application:
     name: resources-service
@@ -19,3 +24,18 @@ spring:
       group-id: jdmik17-${spring.application.name}-consumer-group
       properties:
         spring.json.trusted.packages: ${TRUSTED_PACKAGES}
+
+app:
+  kafka-topics:
+    resources-topic: ${RESOURCES_TOPIC}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+      base-path: ${ACTUATOR_PATH:/actuator}
+  endpoint:
+    health:
+      probes:
+        enabled: true
