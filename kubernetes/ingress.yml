@@ -13,6 +13,6 @@ spec:
             pathType: ImplementationSpecific
             backend:
               service:
-                name: amialton-service
+                name: amialton-resources-service
                 port:
                   name: http-service
