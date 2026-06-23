@@ -9,7 +9,7 @@ spec:
     - host: k8s.javaguru.team
       http:
         paths:
-          - path: /jdmik17-amialton-service(/|$)(.*)
+          - path: /jdmik17-resources-service(/|$)(.*)
             pathType: ImplementationSpecific
             backend:
               service:

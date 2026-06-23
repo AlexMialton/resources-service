@@ -1,7 +1,7 @@
 server:
   port: ${APP_PORT:9094}
   servlet:
-    context-path: ${CONTEXT_PATH:/jdmik17-amialton-service}
+    context-path: ${CONTEXT_PATH:/jdmik17-resources-service}
 
 spring:
   application:

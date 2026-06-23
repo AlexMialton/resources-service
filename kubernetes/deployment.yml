@@ -64,7 +64,7 @@ spec:
               cpu: "400m"
           livenessProbe:
             httpGet:
-              path: /jdmik17-amialton-service/actuator/health/liveness
+              path: /jdmik17-resources-service/actuator/health/liveness
               port: http-pod
             initialDelaySeconds: 120
             timeoutSeconds: 10

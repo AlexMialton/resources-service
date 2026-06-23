@@ -4,6 +4,6 @@ metadata:
   name: amialton-resources-configmap
   namespace: jdmik17-amialton
 data:
-  CONTEXT_PATH: "/jdmik17-amialton-service"
+  CONTEXT_PATH: "/jdmik17-resources-service"
   ACTUATOR_PATH: "/actuator"
   RESOURCES_TOPIC: "jdmik17.resources.check"
