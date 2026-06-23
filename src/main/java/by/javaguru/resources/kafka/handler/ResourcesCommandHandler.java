@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 public class ResourcesCommandHandler {
     private final ResourcesService resourcesService;
 
-    @KafkaListener(topics = "${RESOURCES_TOPIC}", groupId = "resources-group")
+    @KafkaListener(topics = "${app.kafka-topics.resources-topic}", groupId = "resources-group")
     public void handleResourcesCheckCommand(
             @Payload ResourcesCheckCommand command, @Header(KafkaHeaders.RECEIVED_KEY) String messageKey) {
         log.info("Received ResourcesCheckCommand with key: {}", messageKey);
