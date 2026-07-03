@@ -55,6 +55,26 @@ spec:
                 secretKeyRef:
                   name: amialton-resources-secret
                   key: TRUSTED_PACKAGES
+            - name: SPRING_PROFILES_ACTIVE
+              valueFrom:
+                configMapKeyRef:
+                  name: amialton-resources-configmap
+                  key: SPRING_PROFILES_ACTIVE
+            - name: LOKI_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: amialton-resources-configmap
+                  key: LOKI_URL
+            - name: APP_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: amialton-resources-configmap
+                  key: APP_NAME
+            - name: MANAGEMENT_OTLP_TRACING_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: amialton-resources-configmap
+                  key: MANAGEMENT_OTLP_TRACING_ENDPOINT
           resources:
             requests:
               memory: "256Mi"
