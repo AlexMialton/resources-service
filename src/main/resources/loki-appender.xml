@@ -1,0 +1,29 @@
+<included>
+	<springProperty name="APP_NAME" source="spring.application.name" defaultValue="resources-service"/>
+	<springProperty name="LOKI_URL" source="logs.application.loki.base-url" defaultValue="http://localhost:3100"/>
+	<appender name="LOKI" class="com.github.loki4j.logback.Loki4jAppender">
+		<http>
+			<url>${LOKI_URL}/loki/api/v1/push</url>
+		</http>
+		<format>
+			<label>
+				<pattern>service_name=${APP_NAME},host=${HOSTNAME},level=%level</pattern>
+			</label>
+			<message class="com.github.loki4j.logback.JsonLayout">
+				<pattern>
+{
+  "level": "%level",
+  "service": "${APP_NAME}",
+  "traceId": "%mdc{traceId}",
+  "spanId": "%mdc{spanId}",
+  "thread": "%thread",
+  "class": "%logger{40}",
+  "message": "%message",
+  "exception": "%exception"
+}
+				</pattern>
+			</message>
+			<sortByTime>true</sortByTime>
+		</format>
+	</appender>
+</included>
