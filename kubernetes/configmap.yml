@@ -7,3 +7,7 @@ data:
   CONTEXT_PATH: "/jdmik17-resources-service"
   ACTUATOR_PATH: "/actuator"
   RESOURCES_TOPIC: "jdmik17.resources.check"
+  LOKI_URL: "http://loki-stack-loki-distributed-gateway.observability:80"
+  APP_NAME: "jdmik17-resources-service"
+  SPRING_PROFILES_ACTIVE: "loki"
+  MANAGEMENT_OTLP_TRACING_ENDPOINT: "http://tempo.observability:4318/v1/traces"
