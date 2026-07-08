@@ -39,35 +39,41 @@ management:
   metrics:
     tags:
       application: ${spring.application.name}
+
+  otlp:
+    resource-attributes:
+      application: ${spring.application.name}:${server.port}
+    metrics:
+      export:
+        enabled: false
+
+  tracing:
+    sampling:
+      probability: 1.0
+
+  observations:
+    annotations:
+      enabled: true
+
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+  server:
+    base-path: /actuator
+
   endpoints:
     web:
       exposure:
         include: health,info,metrics,env,prometheus
       base-path: ${ACTUATOR_PATH:/actuator}
-  endpoint:
-    health:
-      probes:
-        enabled: true
-  prometheus:
-    metrics:
-      export:
-        enabled: true
+
   opentelemetry:
-    resource-attributes:
-      application: ${spring.application.name}:${server.port}
-  tracing:
-    sampling:
-      probability: 1.0
-    propagation:
-      type: w3c
-    export:
-      enabled: true
-  observations:
-    annotations:
-      enabled: true
-  otlp:
     tracing:
-      endpoint: ${MANAGEMENT_OTLP_TRACING_ENDPOINT}
+      export:
+        otlp:
+          endpoint: ${OTLP_ENDPOINT}
 
 logs:
   application:

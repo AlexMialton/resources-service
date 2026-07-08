@@ -17,7 +17,7 @@ spec:
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "http-pod"
-        prometheus.io/path: "/jdmik17-education-service/actuator/prometheus"
+        prometheus.io/path: "/jdmik17-resources-service/actuator/prometheus"
     spec:
       restartPolicy: Always
       containers:
