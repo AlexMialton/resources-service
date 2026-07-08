@@ -73,7 +73,7 @@ management:
     tracing:
       export:
         otlp:
-          endpoint: ${OTLP_ENDPOINT}
+          endpoint: ${MANAGEMENT_OTLP_TRACING_ENDPOINT}
 
 logs:
   application:
