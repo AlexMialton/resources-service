@@ -2,7 +2,6 @@ package by.javaguru.resources.kafka.handler;
 
 import by.javaguru.jdmik17.common.resources.ResourcesCheckCommand;
 import by.javaguru.resources.service.ResourcesService;
-import io.micrometer.tracing.Tracer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -23,10 +22,6 @@ public class ResourcesCommandHandler {
             @Payload ResourcesCheckCommand command, @Header(KafkaHeaders.RECEIVED_KEY) String messageKey) {
 
         log.info("Received ResourcesCheckCommand with key: {}", messageKey);
-
-        if (traceId != null && tracer.currentSpan() != null) {
-            tracer.currentSpan().tag("kafka.traceId", traceId);
-        }
 
         resourcesService.checkAvailability(command, messageKey);
         log.info("Processed ResourcesCheckCommand with key: {}", messageKey);
